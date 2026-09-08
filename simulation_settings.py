@@ -1,5 +1,5 @@
 # simulation_settings.py
-# Citations: see CITATIONS.pdf, numbered.
+# Citations: see CITATIONS.txt, numbered.
 
 import numpy as np
 
@@ -45,6 +45,15 @@ SETTINGS = {
     "duration": 300.0,
     "warmup": 60.0,
     "ttc_threshold": 5.0,        # CITATIONS 15
+}
+
+
+VISUALIZER_SETTINGS = {
+    "pixels_per_meter": 6,
+    "margin": 40,
+    "zoom_min": 1.0,
+    "zoom_max": 30.0,
+    "zoom_step": 1.0,
 }
 
 
