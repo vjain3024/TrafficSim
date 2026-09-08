@@ -37,9 +37,9 @@ def main(path):
         pg.draw.rect(screen, (70, 70, 70), (MARGIN, 0, road_w, height))
 
         for i in range(n_cars):
-            x = MARGIN + lane[frame, i] * lane_w
-            yy = y[frame, i] * PIXELS_PER_METER
-            pg.draw.rect(screen, (200, 60, 60), (x, yy, lane_w - 4, 20))
+            x = MARGIN + float(lane[frame, i]) * lane_w
+            yy = float(y[frame, i]) * PIXELS_PER_METER
+            pg.draw.rect(screen, (200, 60, 60), (int(x), int(yy), int(lane_w - 4), 20))
 
         pg.display.flip()
         clock.tick(data["record_hz"])
