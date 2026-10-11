@@ -114,5 +114,5 @@ def main(path):
 
 
 if __name__ == "__main__":
-    path = sys.argv[1] if len(sys.argv) > 1 else "raw_run_data/run_6lane_twoway_60cars.npy"
+    path = sys.argv[1] if len(sys.argv) > 1 else "raw_run_data/FirstRun.npy"
     main(path)

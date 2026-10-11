@@ -30,6 +30,7 @@ SETTINGS = {
     "n_cars": 20,
     "driver_type": "human",
 
+    "road_type" : 'one_way',
     "road_length": 500.0,
     "n_lanes": 1,
     "lane_width": 3.66,          # CITATIONS 1
@@ -54,6 +55,7 @@ VISUALIZER_SETTINGS = {
     "zoom_min": 1.0,
     "zoom_max": 30.0,
     "zoom_step": 1.0,
+    "record_hz" : 30
 }
 
 

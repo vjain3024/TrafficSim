@@ -16,6 +16,7 @@ measure.
 
 import numpy as np
 from simulation_settings import SETTINGS, draw_all
+from simulation_settings import VISUALIZER_SETTINGS, draw_all
 
 
 # ---------------------------------------------------------------
@@ -213,7 +214,8 @@ def run(cfg=None, save_history=True):
 # measuring code is wrong, not the traffic. Build that check in early.
 
 
-def save(results, path):
+def save(path):
+    
     """Write one run to disk.
 
     Decide the format. .npy holds exactly one array, which is awkward when
@@ -237,7 +239,46 @@ def save(results, path):
     steps per second but nobody can watch that. Saving every step makes
     files ten times bigger for no benefit.
     """
+
+    """seed is used to get different random numbers"""
+
+    settings = {
+      "seed" : SETTINGS["seed"],
+      "road_type" : SETTINGS["road_type"], 
+      "n_cars" : SETTINGS["n_cars"], 
+      "n_lanes" : SETTINGS["n_lanes"],
+      "road_length" : SETTINGS["road_length"],
+      "lane_width" : SETTINGS["lane_width"],
+      "record_hz" : VISUALIZER_SETTINGS["record_hz"],
+      "duration" : SETTINGS["duration"],
+      "line_width": SETTINGS["line_width"],
+      "line_dash_length" : SETTINGS["line_dash_length"],
+      "line_gap_length" : SETTINGS["line_gap_length"]
+    }
+
+    run = {
+      "y": np.zeros((600, 0), dtype=np.float32),       
+      "v": np.zeros((600, 0), dtype=np.float32),  
+      "lane": np.zeros((600, 0), dtype=np.int8),
+      "direction": np.zeros((600, 0), dtype=np.int8),
+      "settings": settings,
+      "n_cars": 0,
+      "n_lanes": 1,
+      "driver_type": 'human',
+      "road_length": 500.0,
+      "car_length": None,
+      "car_width": None,
+      "lane_width": 3.66,
+      "record_hz": 30,
+      "density": 0,
+      "flow": 0,
+      "mean_speed": None,
+      "collisions": 0,
+      "near_misses": 0
+    }
+    np.save(path, run)
     pass
+
 
 
 if __name__ == "__main__":
@@ -248,4 +289,6 @@ if __name__ == "__main__":
     # to think about the GPU. If one run takes a couple of seconds, a
     # thousand runs is under an hour and the whole optimisation question
     # goes away.
+    filename = str(SETTINGS["n_cars"]) + "C_S" + str(SETTINGS["seed"]) + "_" + str(SETTINGS["n_lanes"]) + "L_" + SETTINGS["road_type"]
+    save("raw_run_data/" + filename)
     pass
