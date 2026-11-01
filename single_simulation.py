@@ -14,10 +14,19 @@ as one function with a switch would hide the thing we are trying to
 measure.
 """
 
+import random as random
 import numpy as np
 from simulation_settings import SETTINGS, draw_all
 from simulation_settings import VISUALIZER_SETTINGS, draw_all
-
+y = np.zeros((600, SETTINGS["n_cars"]), dtype=np.float32)
+v = np.full((600, SETTINGS["n_cars"]), 25, dtype=np.float32)
+direction = np.ones((600, SETTINGS["n_cars"]), dtype=np.int8)
+lane = np.zeros((600, SETTINGS["n_lanes"]), dtype=np.int8) 
+density = 0
+flow = 0
+mean_speed = None
+collisions = 0
+near_misses = 0
 
 # ---------------------------------------------------------------
 # helpers
@@ -147,50 +156,19 @@ def av_decision(y, v, lane, props, cfg):
 # the run
 # ---------------------------------------------------------------
 def run(cfg=None, save_history=True):
-    """Run one simulation from start to finish.
+    t = 0
+    dt = SETTINGS["dt"]
+    duration = SETTINGS["duration"]
+    frame = 0
+    while t <= duration:
+      frame += 1
+      for car in y:
+        if(y[frame][car] >= SETTINGS["road_length"]): y[frame][car] = 0
+        y[frame][car] += 1
 
-    in:  cfg           a settings dict. defaults to SETTINGS.
-         save_history  if False, do not record positions every frame.
-                       batches of thousands of runs do not need them and
-                       storing them would fill the disk.
-    out: a dict of results
-
-    Rough shape of what happens:
-
-      1. seed a random generator from cfg["seed"]
-      2. draw every car's properties
-      3. place the cars and give them starting speeds
-      4. loop for duration/dt steps:
-           ask the driver algorithm what acceleration each car wants
-           apply the reaction delay
-           update velocity, then position
-           after the warmup period, record measurements
-           occasionally save a frame for playback
-      5. package everything up and return it
-
-    Things to decide:
-
-      HOW TO PLACE THE CARS. evenly spaced is easy but unrealistic, and
-      it takes a while to settle into something natural. random is more
-      realistic but you might accidentally place two cars on top of each
-      other. which do you want, and how long is the warmup either way?
-
-      STARTING SPEEDS. everyone at the speed limit? everyone at zero?
-      something in between? does it matter after the warmup?
-
-      HOW TO APPLY REACTION DELAY. each car has to act on a decision made
-      some time ago, and different cars have different delays. the usual
-      trick is a ring buffer: keep the last N decisions, and each car
-      reaches back its own number of steps. there are other ways.
-
-      THE INTEGRATION ORDER. update velocity from acceleration, then
-      position from velocity. using the NEW velocity to update position is
-      more stable than using the old one. this sounds like a detail and it
-      is not: get it backwards and oscillations grow instead of settling.
-      try both and watch what happens.
-
-      WHAT TO MEASURE. see below.
-    """
+      print("TIME" + t)
+      t += dt
+        
     pass
 
 
@@ -267,29 +245,27 @@ def save(path):
       "line_gap_length" : SETTINGS["line_gap_length"]
     }
 
-    y = np.zeros((600, 1), dtype=np.float32)
-    for t in range(600):
-        y[t, 0] = (25 * t / 30) % 500      # 25 m/s, 30 frames/s, wrap at 500 m
-
+   
+    
     run = {
       "y": y,
-      "v": np.full((600, 1), 25, dtype=np.float32),
-      "lane": np.zeros((600, 1), dtype=np.int8),
-      "direction": np.ones((600, 1), dtype=np.int8),
+      "v": v,
+      "lane": lane,
+      "direction": direction,
       "settings": settings,
-      "n_cars": 1,
-      "n_lanes": 1,
-      "driver_type": 'human',
-      "road_length": 500.0,
-      "car_length": 15,
-      "car_width": 3,
-      "lane_width": 3.66,
-      "record_hz": 30,
-      "density": 0,
-      "flow": 0,
-      "mean_speed": None,
-      "collisions": 0,
-      "near_misses": 0
+      "n_cars": SETTINGS["n_cars"],
+      "n_lanes": SETTINGS["n_lanes"],
+      "driver_type": SETTINGS["driver_type"],
+      "road_length": SETTINGS["road_length"],
+      "car_length": SETTINGS["car_length"],
+      "car_width": SETTINGS["car_width"],
+      "lane_width": SETTINGS["line_width"],
+      "record_hz": VISUALIZER_SETTINGS["record_hz"],
+      "density": density,
+      "flow": flow,
+      "mean_speed": mean_speed,
+      "collisions": collisions,
+      "near_misses": near_misses
     }
     np.save(path, run)
     pass
@@ -304,6 +280,8 @@ if __name__ == "__main__":
     # to think about the GPU. If one run takes a couple of seconds, a
     # thousand runs is under an hour and the whole optimisation question
     # goes away.
+    run()
     filename = str(SETTINGS["n_cars"]) + "C_S" + str(SETTINGS["seed"]) + "_" + str(SETTINGS["n_lanes"]) + "L_" + SETTINGS["road_type"]
     save("raw_run_data/" + filename)
+
     pass
