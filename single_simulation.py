@@ -47,6 +47,17 @@ def find_leaders(y, lane, road_length, n_lanes):
 
     Edge case: what if a car is alone in its lane? What is its leader?
     """
+    n = len(y)
+    best = 1000
+    leaders = np.zeros(n, dtype=int)
+    for i in range(n):
+      for j in range(n):
+          dist = y[j] - y[i]
+          if 0 < dist and dist == min(best, dist):
+              best = dist
+      if best != 1000 : leaders[i] = best
+      else : leaders[i] = -1
+      
     pass
 
 
@@ -256,18 +267,22 @@ def save(path):
       "line_gap_length" : SETTINGS["line_gap_length"]
     }
 
+    y = np.zeros((600, 1), dtype=np.float32)
+    for t in range(600):
+        y[t, 0] = (25 * t / 30) % 500      # 25 m/s, 30 frames/s, wrap at 500 m
+
     run = {
-      "y": np.zeros((600, 0), dtype=np.float32),       
-      "v": np.zeros((600, 0), dtype=np.float32),  
-      "lane": np.zeros((600, 0), dtype=np.int8),
-      "direction": np.zeros((600, 0), dtype=np.int8),
+      "y": y,
+      "v": np.full((600, 1), 25, dtype=np.float32),
+      "lane": np.zeros((600, 1), dtype=np.int8),
+      "direction": np.ones((600, 1), dtype=np.int8),
       "settings": settings,
-      "n_cars": 0,
+      "n_cars": 1,
       "n_lanes": 1,
       "driver_type": 'human',
       "road_length": 500.0,
-      "car_length": None,
-      "car_width": None,
+      "car_length": 15,
+      "car_width": 3,
       "lane_width": 3.66,
       "record_hz": 30,
       "density": 0,
