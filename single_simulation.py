@@ -18,10 +18,11 @@ import random as random
 import numpy as np
 from simulation_settings import SETTINGS, draw_all
 from simulation_settings import VISUALIZER_SETTINGS, draw_all
-y = np.zeros((600, SETTINGS["n_cars"]), dtype=np.float32)
-v = np.full((600, SETTINGS["n_cars"]), 25, dtype=np.float32)
-direction = np.ones((600, SETTINGS["n_cars"]), dtype=np.int8)
-lane = np.zeros((600, SETTINGS["n_lanes"]), dtype=np.int8) 
+n_frames = int(round(SETTINGS["duration"] / SETTINGS["dt"]))
+y = np.zeros((n_frames, SETTINGS["n_cars"]), dtype=np.float32)
+v = np.full((n_frames, SETTINGS["n_cars"]), 25, dtype=np.float32)
+direction = np.ones((n_frames, SETTINGS["n_cars"]), dtype=np.int8)
+lane = np.zeros((n_frames, SETTINGS["n_cars"]), dtype=np.int8) 
 density = 0
 flow = 0
 mean_speed = None
@@ -159,16 +160,22 @@ def run(cfg=None, save_history=True):
     t = 0
     dt = SETTINGS["dt"]
     duration = SETTINGS["duration"]
-    frame = 0
-    while t <= duration:
-      frame += 1
-      for car in y:
-        if(y[frame][car] >= SETTINGS["road_length"]): y[frame][car] = 0
-        y[frame][car] += 1
+    frame = 1
 
-      print("TIME" + t)
+    rng = np.random.default_rng(SETTINGS["seed"])
+    y[0] = rng.uniform(0, SETTINGS["road_length"], SETTINGS["n_cars"])
+    v[0] = rng.uniform(20, 30, SETTINGS["n_cars"])
+    v[1:] = v[0]  # every frame uses the starting speeds
+
+    while frame < n_frames:
+      
+      for car in range(SETTINGS["n_cars"]):
+        y[frame][car] = y[frame - 1][car] + v[0][car]*dt
+        if(y[frame][car]  >= SETTINGS["road_length"]): y[frame][car] = 0
+
+      print(f"TIME {t:.2f}")
       t += dt
-        
+      frame += 1
     pass
 
 
