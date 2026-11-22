@@ -21,8 +21,15 @@ from simulation_settings import VISUALIZER_SETTINGS, draw_all
 n_frames = int(round(SETTINGS["duration"] / SETTINGS["dt"]))
 y = np.zeros((n_frames, SETTINGS["n_cars"]), dtype=np.float32)
 v = np.full((n_frames, SETTINGS["n_cars"]), 25, dtype=np.float32)
+a = np.zeros((n_frames, SETTINGS["n_cars"]), dtype=np.float32)
 direction = np.ones((n_frames, SETTINGS["n_cars"]), dtype=np.int8)
 lane = np.zeros((n_frames, SETTINGS["n_cars"]), dtype=np.int8) 
+speedlimit_MPH = SETTINGS["speed_limit"] 
+speedlimit_mps = speedlimit_MPH * 0.440704
+maxAcc = np.full((SETTINGS["n_cars"]), 3.5, dtype=np.float32)
+maxVel = np.full((SETTINGS["n_cars"]), speedlimit_mps, dtype=np.float32)
+carMass = np.zeros((SETTINGS["n_cars"]), dtype=np.float32)
+carMass[:] = np.random.uniform(1000 , 2500, carMass.shape)
 density = 0
 flow = 0
 mean_speed = None
@@ -153,6 +160,7 @@ def av_decision(y, v, lane, props, cfg):
     pass
 
 
+
 # ---------------------------------------------------------------
 # the run
 # ---------------------------------------------------------------
@@ -164,13 +172,21 @@ def run(cfg=None, save_history=True):
 
     rng = np.random.default_rng(SETTINGS["seed"])
     y[0] = rng.uniform(0, SETTINGS["road_length"], SETTINGS["n_cars"])
-    v[0] = rng.uniform(20, 30, SETTINGS["n_cars"])
-    v[1:] = v[0]  # every frame uses the starting speeds
+    v[0] = rng.uniform(0, 0.1, SETTINGS["n_cars"])
+    a[0] = rng.uniform(0, 0.1, SETTINGS["n_cars"])
 
-    while frame < n_frames:
-      
+    while frame < n_frames:  
       for car in range(SETTINGS["n_cars"]):
-        y[frame][car] = y[frame - 1][car] + v[0][car]*dt
+        currentcar_fg = 10
+        currentcar_acc = 0
+
+        if(currentcar_fg >= 40) : currentcar_acc = maxAcc[car]
+        elif(currentcar_fg > 20 and currentcar_fg < 40) : currentcar_acc = 0
+        else : currentcar_acc = -maxAcc[car]
+
+        a[frame][car] = currentcar_acc
+        v[frame][car] = max(speedlimit_mps, a[frame - 1][car]*dt)
+        y[frame][car] = y[frame - 1][car] + v[frame - 1][car]*dt
         if(y[frame][car]  >= SETTINGS["road_length"]): y[frame][car] = 0
 
       print(f"TIME {t:.2f}")
