@@ -65,17 +65,15 @@ def find_leaders(y, lane, road_length, n_lanes):
     Edge case: what if a car is alone in its lane? What is its leader?
     """
     n = len(y)
-    best = 1000
-    leaders = np.zeros(n, dtype=int)
+    leaders = np.full(n,-1, dtype=int)
     for i in range(n):
+      best = 1000
       for j in range(n):
-          dist = y[j] - y[i]
-          if 0 < dist and dist == min(best, dist):
-              best = dist
-      if best != 1000 : leaders[i] = best
-      else : leaders[i] = -1
-      
-    pass
+          dist = (y[j] - y[i]) % SETTINGS["road_length"]
+          if 0 < dist and dist == min(best, dist) and lane[i] == lane[j]:
+            best = dist
+            leaders[i] = j
+    return leaders
 
 
 def gaps_to(y, leaders, road_length, car_length):
@@ -94,7 +92,11 @@ def gaps_to(y, leaders, road_length, car_length):
 
     A negative gap means the cars are overlapping. That is a collision.
     """
-    pass
+    gaps = np.full(len(y), 1000.0)
+    for i in range(len(y)):
+        if leaders[i] != -1:
+            gaps[i] = (y[leaders[i]] - y[i]) % road_length - car_length
+    return gaps
 
 
 # ---------------------------------------------------------------
@@ -175,9 +177,11 @@ def run(cfg=None, save_history=True):
     v[0] = rng.uniform(0, 0.1, SETTINGS["n_cars"])
     a[0] = rng.uniform(0, 0.1, SETTINGS["n_cars"])
 
-    while frame < n_frames:  
+    while frame < n_frames:
+      leaders = find_leaders(y[frame-1], lane[frame-1], SETTINGS["road_length"], SETTINGS["n_lanes"])
+      gaps = gaps_to(y[frame-1], leaders, SETTINGS["road_length"], SETTINGS["car_length"])
       for car in range(SETTINGS["n_cars"]):
-        currentcar_fg = 10
+        currentcar_fg = gaps[car]
         currentcar_acc = 0
 
         if(currentcar_fg >= 40) : currentcar_acc = maxAcc[car]
