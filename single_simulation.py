@@ -194,9 +194,10 @@ def run(cfg=None, save_history=True):
         else : currentcar_acc = -maxAcc[car]
 
         a[frame][car] = currentcar_acc
-        v[frame][car] = v[frame - 1][car] + a[frame - 1][car]*dt
-        y[frame][car] = y[frame - 1][car] + v[frame - 1][car]*dt
-        if(y[frame][car]  >= SETTINGS["road_length"]): y[frame][car] = 0
+        new_speed = v[frame - 1][car] + a[frame][car]*dt
+        new_speed = min(new_speed, maxVel[car])
+        v[frame][car] = new_speed
+        y[frame][car] = (y[frame - 1][car] + v[frame][car]*dt) % SETTINGS["road_length"]
 
       print(f"TIME {t:.2f}")
       t += dt
