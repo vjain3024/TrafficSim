@@ -18,6 +18,9 @@ import random as random
 import numpy as np
 from simulation_settings import SETTINGS, draw_all
 from simulation_settings import VISUALIZER_SETTINGS, draw_all
+
+rng = np.random.default_rng(SETTINGS["seed"])
+
 n_frames = int(round(SETTINGS["duration"] / SETTINGS["dt"]))
 y = np.zeros((n_frames, SETTINGS["n_cars"]), dtype=np.float32)
 v = np.full((n_frames, SETTINGS["n_cars"]), 25, dtype=np.float32)
@@ -26,8 +29,8 @@ direction = np.ones((n_frames, SETTINGS["n_cars"]), dtype=np.int8)
 lane = np.zeros((n_frames, SETTINGS["n_cars"]), dtype=np.int8) 
 speedlimit_MPH = SETTINGS["speed_limit"] 
 speedlimit_mps = speedlimit_MPH * 0.440704
-maxAcc = np.full((SETTINGS["n_cars"]), 3.5, dtype=np.float32)
-maxVel = np.full((SETTINGS["n_cars"]), speedlimit_mps, dtype=np.float32)
+maxAcc = np.full((SETTINGS["n_cars"]), 30, dtype=np.float32)
+maxVel = rng.uniform(0, 3*speedlimit_mps, (SETTINGS["n_cars"]))
 carMass = np.zeros((SETTINGS["n_cars"]), dtype=np.float32)
 carMass[:] = np.random.uniform(1000 , 2500, carMass.shape)
 density = 0
@@ -172,24 +175,26 @@ def run(cfg=None, save_history=True):
     duration = SETTINGS["duration"]
     frame = 1
 
-    rng = np.random.default_rng(SETTINGS["seed"])
     y[0] = rng.uniform(0, SETTINGS["road_length"], SETTINGS["n_cars"])
-    v[0] = rng.uniform(0, 0.1, SETTINGS["n_cars"])
-    a[0] = rng.uniform(0, 0.1, SETTINGS["n_cars"])
+    v[0] = rng.uniform(-200, 200, SETTINGS["n_cars"])
+    a[0] = rng.uniform(-1, 1, SETTINGS["n_cars"])
 
     while frame < n_frames:
       leaders = find_leaders(y[frame-1], lane[frame-1], SETTINGS["road_length"], SETTINGS["n_lanes"])
       gaps = gaps_to(y[frame-1], leaders, SETTINGS["road_length"], SETTINGS["car_length"])
+
+      print(gaps)
+      
       for car in range(SETTINGS["n_cars"]):
         currentcar_fg = gaps[car]
         currentcar_acc = 0
 
-        if(currentcar_fg >= 40) : currentcar_acc = maxAcc[car]
-        elif(currentcar_fg > 20 and currentcar_fg < 40) : currentcar_acc = 0
+        if(currentcar_fg >= 8) : currentcar_acc = maxAcc[car]
+        elif(4 < currentcar_fg  and currentcar_fg < 8) : currentcar_acc = 0
         else : currentcar_acc = -maxAcc[car]
 
         a[frame][car] = currentcar_acc
-        v[frame][car] = max(speedlimit_mps, a[frame - 1][car]*dt)
+        v[frame][car] = v[frame - 1][car] + a[frame - 1][car]*dt
         y[frame][car] = y[frame - 1][car] + v[frame - 1][car]*dt
         if(y[frame][car]  >= SETTINGS["road_length"]): y[frame][car] = 0
 
