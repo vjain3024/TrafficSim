@@ -18,6 +18,7 @@ import random as random
 import numpy as np
 from simulation_settings import SETTINGS, draw_all
 from simulation_settings import VISUALIZER_SETTINGS, draw_all
+import matplotlib.pyplot as plt
 
 rng = np.random.default_rng(SETTINGS["seed"])
 
@@ -25,6 +26,7 @@ n_frames = int(round(SETTINGS["duration"] / SETTINGS["dt"]))
 y = np.zeros((n_frames, SETTINGS["n_cars"]), dtype=np.float32)
 v = np.full((n_frames, SETTINGS["n_cars"]), 25, dtype=np.float32)
 a = np.zeros((n_frames, SETTINGS["n_cars"]), dtype=np.float32)
+gap_history = np.zeros((n_frames, SETTINGS["n_cars"]))
 direction = np.ones((n_frames, SETTINGS["n_cars"]), dtype=np.int8)
 lane = np.zeros((n_frames, SETTINGS["n_cars"]), dtype=np.int8) 
 speedlimit_MPH = SETTINGS["speed_limit"] 
@@ -176,14 +178,14 @@ def run(cfg=None, save_history=True):
     frame = 1
 
     y[0] = rng.uniform(0, SETTINGS["road_length"], SETTINGS["n_cars"])
-    v[0] = rng.uniform(-200, 200, SETTINGS["n_cars"])
+    v[0] = rng.uniform(0, maxVel, SETTINGS["n_cars"])
     a[0] = rng.uniform(-1, 1, SETTINGS["n_cars"])
 
     while frame < n_frames:
       leaders = find_leaders(y[frame-1], lane[frame-1], SETTINGS["road_length"], SETTINGS["n_lanes"])
       gaps = gaps_to(y[frame-1], leaders, SETTINGS["road_length"], SETTINGS["car_length"])
 
-      print(gaps)
+      gap_history[frame-1] = gaps
       
       for car in range(SETTINGS["n_cars"]):
         currentcar_fg = gaps[car]
@@ -195,14 +197,34 @@ def run(cfg=None, save_history=True):
 
         a[frame][car] = currentcar_acc
         new_speed = v[frame - 1][car] + a[frame][car]*dt
+        new_speed = max(new_speed, 0)
         new_speed = min(new_speed, maxVel[car])
         v[frame][car] = new_speed
         y[frame][car] = (y[frame - 1][car] + v[frame][car]*dt) % SETTINGS["road_length"]
 
-      print(f"TIME {t:.2f}")
+      #print(f"TIME {t:.2f}")
       t += dt
       frame += 1
-    pass
+
+    print("Smallest gap:", gap_history[:-1].min())
+    print("Lowest speed:", v.min())
+    time = np.arange(n_frames) * dt
+    plt.figure(figsize=(8, 10))
+
+    plt.subplot(3, 1, 1)
+    plt.plot(time, v)
+    plt.ylabel("Speed (m/s)")
+
+    plt.subplot(3, 1, 2)
+    plt.plot(time[:-1], gap_history[:-1])
+    plt.ylabel("Gap (m)")
+
+    plt.subplot(3, 1, 3)
+    plt.plot(time, y, ".", markersize=1)
+    plt.ylabel("Position (m)")
+    plt.xlabel("Time (s)")
+
+    plt.savefig("plots_" + str(SETTINGS["n_cars"]) + "cars.png")
 
 
 # ---------------------------------------------------------------
