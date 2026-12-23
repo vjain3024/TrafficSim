@@ -27,7 +27,7 @@ def rand_poisson(rng, lam, n):
 SETTINGS = {
     "seed": 12345,
 
-    "n_cars": 15,
+    "n_cars": 3,
     "driver_type": "human",
 
     "road_type" : 'one_way',
@@ -43,7 +43,7 @@ SETTINGS = {
     "car_width": 1.8,
 
     "dt": 1.0 / 60.0,
-    "duration": 40.0,
+    "duration": 65.0,
     "warmup": 100.0,
     "ttc_threshold": 5.0,        # CITATIONS 15
 }

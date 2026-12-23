@@ -27,6 +27,7 @@ y = np.zeros((n_frames, SETTINGS["n_cars"]), dtype=np.float32)
 v = np.full((n_frames, SETTINGS["n_cars"]), 25, dtype=np.float32)
 a = np.zeros((n_frames, SETTINGS["n_cars"]), dtype=np.float32)
 gap_history = np.zeros((n_frames, SETTINGS["n_cars"]))
+reaction = np.zeros((n_frames, SETTINGS["n_cars"]))
 direction = np.ones((n_frames, SETTINGS["n_cars"]), dtype=np.int8)
 lane = np.zeros((n_frames, SETTINGS["n_cars"]), dtype=np.int8) 
 speedlimit_MPH = SETTINGS["speed_limit"] 
@@ -40,6 +41,7 @@ flow = 0
 mean_speed = None
 collisions = 0
 near_misses = 0
+
 
 # ---------------------------------------------------------------
 # helpers
